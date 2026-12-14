@@ -2466,6 +2466,13 @@ pub fn create_symmetric_key_msg(their_pk_b: [u8; 32]) -> (Bytes, Bytes, secretbo
 
 #[inline]
 pub fn using_public_server() -> bool {
+    // Nexo Remote siempre trae su propio servidor en RENDEZVOUS_SERVERS, asi que
+    // nunca se usa el servidor publico de RustDesk. Sin esto, el pie mostraba
+    // "configure su propio servidor" aunque el servidor propio ya estuviera en uso,
+    // porque esta comprobacion solo miraba la opcion custom-rendezvous-server.
+    if !config::RENDEZVOUS_SERVERS.is_empty() {
+        return false;
+    }
     crate::get_custom_rendezvous_server(get_option("custom-rendezvous-server")).is_empty()
 }
 
@@ -2571,6 +2578,14 @@ pub fn apply_nexo_defaults() {
         .write()
         .unwrap()
         .entry(base::config::keys::OPTION_HIDE_STOP_SERVICE.to_owned())
+        .or_insert_with(|| "Y".to_owned());
+    // hide-powered-by-me: quita el aviso "Con tecnologia de RustDesk" de la
+    // pantalla principal. El credito a RustDesk se mantiene en Acerca de >
+    // Licencias, que es lo que exige la AGPL.
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .entry(base::config::keys::OPTION_HIDE_POWERED_BY_ME.to_owned())
         .or_insert_with(|| "Y".to_owned());
 }
 
