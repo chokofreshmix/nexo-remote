@@ -853,6 +853,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     }
     if (widget.ffi.connType == ConnType.defaultConn) {
       toolbarItems.add(_FileTransferMenu(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(_MuteMenu(id: widget.id, ffi: widget.ffi));
     }
     toolbarItems.add(_ChatMenu(id: widget.id, ffi: widget.ffi));
     if (!isWeb) {
@@ -2839,6 +2840,43 @@ class _FileTransferMenu extends StatelessWidget {
       onPressed: () => connect(context, id, isFileTransfer: true),
       color: _ToolbarTheme.blueColor,
       hoverColor: _ToolbarTheme.hoverBlueColor,
+    );
+  }
+}
+
+// Nexo Remote: botón directo para silenciar el audio del remoto en el lado del
+// técnico (equivale a la opción "Silenciar" del menú Pantalla, pero a un clic).
+class _MuteMenu extends StatefulWidget {
+  final String id;
+  final FFI ffi;
+  const _MuteMenu({Key? key, required this.id, required this.ffi})
+      : super(key: key);
+
+  @override
+  State<_MuteMenu> createState() => _MuteMenuState();
+}
+
+class _MuteMenuState extends State<_MuteMenu> {
+  @override
+  Widget build(BuildContext context) {
+    final sessionId = widget.ffi.sessionId;
+    final muted = bind.sessionGetToggleOptionSync(
+        sessionId: sessionId, arg: 'disable-audio');
+    return _IconMenuButton(
+      icon: Icon(
+        muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+        color: Colors.white,
+        size: 20,
+      ),
+      tooltip: muted ? 'Activar audio' : 'Silenciar audio',
+      onPressed: () async {
+        await bind.sessionToggleOption(
+            sessionId: sessionId, value: 'disable-audio');
+        if (mounted) setState(() {});
+      },
+      color: muted ? _ToolbarTheme.redColor : _ToolbarTheme.blueColor,
+      hoverColor:
+          muted ? _ToolbarTheme.hoverRedColor : _ToolbarTheme.hoverBlueColor,
     );
   }
 }
