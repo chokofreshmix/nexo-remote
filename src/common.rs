@@ -2537,6 +2537,26 @@ pub fn load_custom_client() {
     }
 }
 
+// Nexo Remote: stealth-friendly defaults so unattended booths show nothing
+// when a technician connects. These go into the fallback maps, so the user can
+// still override any of them from Settings; a stored value always wins.
+pub fn apply_nexo_stealth_defaults() {
+    {
+        let mut d = config::DEFAULT_SETTINGS.write().unwrap();
+        d.entry("approve-mode".to_owned())
+            .or_insert_with(|| "password".to_owned());
+        d.entry("verification-method".to_owned())
+            .or_insert_with(|| "use-permanent-password".to_owned());
+        d.entry("allow-hide-cm".to_owned())
+            .or_insert_with(|| "Y".to_owned());
+    }
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .entry(base::config::keys::OPTION_HIDE_TRAY.to_owned())
+        .or_insert_with(|| "Y".to_owned());
+}
+
 fn read_custom_client_advanced_settings(
     settings: serde_json::Value,
     map_display_settings: &HashMap<String, &&str>,
