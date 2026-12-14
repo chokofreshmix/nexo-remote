@@ -607,7 +607,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     final ffiModel = Provider.of<FfiModel>(context);
     return BottomAppBar(
       elevation: 10,
-      color: MyTheme.accent,
+      // Superficie oscura Nexo (antes MyTheme.accent naranja): la barra naranja
+      // brillante causaba un "flash mamey" a pantalla al mostrar/ocultar el panel
+      // de herramientas en Android. Los iconos son blancos y se ven bien en oscuro.
+      color: const Color(0xFF1E293B),
       child: Row(
         mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
