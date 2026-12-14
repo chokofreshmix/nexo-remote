@@ -2562,6 +2562,31 @@ pub fn apply_nexo_defaults() {
         d.entry("approve-mode".to_owned())
             .or_insert_with(|| "password".to_owned());
     }
+    // Servidor y clave propios como OPCIONES en OVERWRITE_SETTINGS (la capa de
+    // mayor prioridad que lee get_option, y que ademas impide que el usuario
+    // los guarde/cambie: is_option_can_save devuelve false para claves de
+    // OVERWRITE). Motivo: las constantes baked RENDEZVOUS_SERVERS/RS_PUB_KEY
+    // alcanzan para el registro UDP (el equipo sale "en linea") pero en Android
+    // el cliente NO las usaba para asegurar el canal TCP -> la pantalla ID/Relay
+    // salia VACIA y caia al servidor publico sin clave -> "Failed to secure tcp"
+    // contra todo. Fijarlas aqui las hornea y las bloquea en todas las
+    // plataformas. La pantalla de servidor se oculta ademas con
+    // hide-server-settings (abajo) para no exponer la clave.
+    {
+        let server = config::RENDEZVOUS_SERVERS
+            .first()
+            .map(|s| s.to_string())
+            .unwrap_or_default();
+        let mut o = config::OVERWRITE_SETTINGS.write().unwrap();
+        if !server.is_empty() {
+            o.entry(base::config::keys::OPTION_CUSTOM_RENDEZVOUS_SERVER.to_owned())
+                .or_insert_with(|| server.clone());
+            o.entry(base::config::keys::OPTION_RELAY_SERVER.to_owned())
+                .or_insert_with(|| server.clone());
+        }
+        o.entry(base::config::keys::OPTION_KEY.to_owned())
+            .or_insert_with(|| config::RS_PUB_KEY.to_owned());
+    }
     // disable-account (a hard option): hide the whole Account/login section. This is
     // an internal, self-hosted tool that does not use RustDesk's cloud account, and
     // the OAuth consent screens (Google/GitHub/Microsoft) belong to RustDesk and
@@ -2586,6 +2611,14 @@ pub fn apply_nexo_defaults() {
         .write()
         .unwrap()
         .entry(base::config::keys::OPTION_HIDE_POWERED_BY_ME.to_owned())
+        .or_insert_with(|| "Y".to_owned());
+    // hide-server-settings: oculta la pantalla de "Servidor ID/Relay" (incluida
+    // la clave) en escritorio y movil, para que el usuario no vea ni edite el
+    // servidor/clave propios. Van horneados y bloqueados en OVERWRITE_SETTINGS.
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .entry(base::config::keys::OPTION_HIDE_SERVER_SETTINGS.to_owned())
         .or_insert_with(|| "Y".to_owned());
 }
 

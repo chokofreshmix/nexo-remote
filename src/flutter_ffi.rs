@@ -55,6 +55,12 @@ fn initialize(app_dir: &str, custom_client_config: &str) {
     } else {
         crate::read_custom_client(custom_client_config);
     }
+    // core_main (desktop) ya llama apply_nexo_defaults, pero el flujo Flutter de
+    // Android/iOS NO pasa por core_main: sin esto, el servidor/clave horneados y
+    // los ajustes de marca no se aplicaban en Android (pantalla ID/Relay vacia ->
+    // "Failed to secure tcp"). Es idempotente (or_insert), asi que repetirlo en
+    // escritorio no hace dano.
+    crate::common::apply_nexo_defaults();
     #[cfg(target_os = "android")]
     {
         // flexi_logger can't work when android_logger initialized.
