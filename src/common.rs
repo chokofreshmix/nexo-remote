@@ -2541,17 +2541,29 @@ pub fn load_custom_client() {
 // so the user can still override any of them from Settings; a stored value always
 // wins. Stealth is deliberately NOT part of the defaults (see below).
 pub fn apply_nexo_defaults() {
-    let mut d = config::DEFAULT_SETTINGS.write().unwrap();
-    // approve-mode=password: incoming connections are auto-accepted by password
-    // (no one needs to click on the booth). We intentionally do NOT force
-    // verification-method, so the temporary password keeps working even when no
-    // permanent password has been set yet; otherwise every connection is rejected.
-    //
-    // Stealth (hiding the connection manager and the tray icon) is NOT forced here:
-    // a fresh install is fully visible, and the user turns stealth on/off from the
-    // "Modo sigilo" switch in Settings, which sets `allow-hide-cm` and `hide-tray`.
-    d.entry("approve-mode".to_owned())
-        .or_insert_with(|| "password".to_owned());
+    {
+        let mut d = config::DEFAULT_SETTINGS.write().unwrap();
+        // approve-mode=password: incoming connections are auto-accepted by password
+        // (no one needs to click on the booth). We intentionally do NOT force
+        // verification-method, so the temporary password keeps working even when no
+        // permanent password has been set yet; otherwise every connection is rejected.
+        //
+        // Stealth (hiding the connection manager and the tray icon) is NOT forced
+        // here: a fresh install is fully visible, and the user turns stealth on/off
+        // from the "Modo sigilo" switch in Settings, which sets `allow-hide-cm` and
+        // `hide-tray`.
+        d.entry("approve-mode".to_owned())
+            .or_insert_with(|| "password".to_owned());
+    }
+    // disable-account (a hard option): hide the whole Account/login section. This is
+    // an internal, self-hosted tool that does not use RustDesk's cloud account, and
+    // the OAuth consent screens (Google/GitHub/Microsoft) belong to RustDesk and
+    // cannot be re-branded. Removing the section removes that third-party door.
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .entry("disable-account".to_owned())
+        .or_insert_with(|| "Y".to_owned());
 }
 
 fn read_custom_client_advanced_settings(
