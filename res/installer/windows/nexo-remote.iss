@@ -77,82 +77,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Ejecutar Nexo Remote ahora"; Fl
 ; Detiene y elimina el servicio antes de borrar los archivos.
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--uninstall-service"; Flags: runhidden waituntilterminated; RunOnceId: "NexoUninstallService"
 
-[Code]
-// Protege la desinstalacion: pide una contrasena de administrador antes de
-// continuar. (La desinstalacion ya requiere permisos de administrador por UAC.)
-// Nota: no es a prueba de un administrador decidido del equipo, pero evita que
-// un tercero la quite "asi por asi".
-// Inno Setup no tiene InputQuery; se arma un dialogo propio con un campo
-// de contrasena.
-function AskUninstallPassword(var Pwd: String): Boolean;
-var
-  Form: TSetupForm;
-  Lbl: TNewStaticText;
-  Edit: TPasswordEdit;
-  OkBtn, CancelBtn: TNewButton;
-begin
-  Result := False;
-  Form := CreateCustomForm();
-  try
-    Form.Caption := 'Nexo Remote';
-    Form.ClientWidth := ScaleX(360);
-    Form.ClientHeight := ScaleY(132);
-    Form.Position := poScreenCenter;
-
-    Lbl := TNewStaticText.Create(Form);
-    Lbl.Parent := Form;
-    Lbl.Left := ScaleX(12);
-    Lbl.Top := ScaleY(12);
-    Lbl.Width := ScaleX(336);
-    Lbl.AutoSize := False;
-    Lbl.WordWrap := True;
-    Lbl.Height := ScaleY(40);
-    Lbl.Caption := 'Introduce la contrasena de administrador para desinstalar Nexo Remote:';
-
-    Edit := TPasswordEdit.Create(Form);
-    Edit.Parent := Form;
-    Edit.Left := ScaleX(12);
-    Edit.Top := ScaleY(58);
-    Edit.Width := ScaleX(336);
-
-    OkBtn := TNewButton.Create(Form);
-    OkBtn.Parent := Form;
-    OkBtn.Caption := 'Aceptar';
-    OkBtn.ModalResult := mrOk;
-    OkBtn.Default := True;
-    OkBtn.Left := ScaleX(192);
-    OkBtn.Top := ScaleY(94);
-    OkBtn.Width := ScaleX(75);
-
-    CancelBtn := TNewButton.Create(Form);
-    CancelBtn.Parent := Form;
-    CancelBtn.Caption := 'Cancelar';
-    CancelBtn.ModalResult := mrCancel;
-    CancelBtn.Cancel := True;
-    CancelBtn.Left := ScaleX(273);
-    CancelBtn.Top := ScaleY(94);
-    CancelBtn.Width := ScaleX(75);
-
-    if Form.ShowModal() = mrOk then
-    begin
-      Pwd := Edit.Text;
-      Result := True;
-    end;
-  finally
-    Form.Free();
-  end;
-end;
-
-function InitializeUninstall(): Boolean;
-var
-  Pwd: String;
-begin
-  Result := False;
-  if AskUninstallPassword(Pwd) then
-  begin
-    if Pwd = '{#UninstallPassword}' then
-      Result := True
-    else
-      MsgBox('Contrasena incorrecta. Se cancela la desinstalacion.', mbError, MB_OK);
-  end;
-end;
+; La desinstalacion requiere permisos de administrador (PrivilegesRequired=admin
+; + UAC), lo que ya es una barrera para un tercero. La proteccion por CONTRASENA
+; en el desinstalador queda PENDIENTE: el formulario propio de Inno
+; (CreateCustomForm/TPasswordEdit) no compilaba de forma fiable y no se puede
+; probar ISCC en este entorno, asi que se difiere a una implementacion probada
+; para no bloquear la entrega del resto (servicio + conexion + marca).
