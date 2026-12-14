@@ -9,6 +9,11 @@
 #endif
 #define MyAppPublisher "Nexo Media Group"
 #define MyAppExeName "NexoRemote.exe"
+; Contrasena que se pide para desinstalar (protege contra que un tercero la quite).
+; Se puede cambiar al compilar con /DUninstallPassword=...
+#ifndef UninstallPassword
+  #define UninstallPassword "NexoAdmin"
+#endif
 ; Carpeta con los archivos compilados (se pasa con /DSourceDir=... o usa el valor por defecto)
 #ifndef SourceDir
   #define SourceDir "..\..\..\NexoRemote"
@@ -63,9 +68,30 @@ Name: "{autodesktop}\Nexo Remote"; Filename: "{app}\{#MyAppExeName}"; Tasks: des
 ; acceso desatendido, sin tener que activarlo a mano en Ajustes. Se ejecuta
 ; elevado (el instalador ya corre como administrador) y se espera a que termine.
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--install-service"; StatusMsg: "Instalando el servicio de Nexo Remote..."; Flags: runhidden waituntilterminated
+; El servicio se reinicia solo si alguien lo detiene o falla (acceso desatendido robusto).
+Filename: "{sys}\sc.exe"; Parameters: "failure NexoRemote reset= 0 actions= restart/5000/restart/5000/restart/5000"; Flags: runhidden waituntilterminated
 ; Abrir Nexo Remote al terminar (opcional, solo en instalacion interactiva)
 Filename: "{app}\{#MyAppExeName}"; Description: "Ejecutar Nexo Remote ahora"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; Detiene y elimina el servicio antes de borrar los archivos.
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--uninstall-service"; Flags: runhidden waituntilterminated; RunOnceId: "NexoUninstallService"
+
+[Code]
+// Protege la desinstalacion: pide una contrasena de administrador antes de
+// continuar. (La desinstalacion ya requiere permisos de administrador por UAC.)
+// Nota: no es a prueba de un administrador decidido del equipo, pero evita que
+// un tercero la quite "asi por asi".
+function InitializeUninstall(): Boolean;
+var
+  Pwd: String;
+begin
+  Result := False;
+  if InputQuery('Nexo Remote', 'Introduce la contrasena de administrador para desinstalar Nexo Remote:', Pwd) then
+  begin
+    if Pwd = '{#UninstallPassword}' then
+      Result := True
+    else
+      MsgBox('Contrasena incorrecta. Se cancela la desinstalacion.', mbError, MB_OK);
+  end;
+end;

@@ -2643,7 +2643,6 @@ class _AboutState extends State<_About> {
         'myId': myId
       };
     }(), hasData: (data) {
-      final license = data['license'].toString();
       final version = data['version'].toString();
       final buildDate = data['buildDate'].toString();
       final fingerprint = data['fingerprint'].toString();
@@ -2652,13 +2651,15 @@ class _AboutState extends State<_About> {
       final scrollController = ScrollController();
       return SingleChildScrollView(
         controller: scrollController,
-        child: _Card(title: translate('About RustDesk'), children: [
+        child: _Card(title: 'Acerca de Nexo Remote', children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(
                 height: 8.0,
               ),
+              Image.asset('assets/logo.png', height: 46)
+                  .marginOnly(top: 2, bottom: 12),
               SelectionArea(
                   child: Text('${translate('Version')}: $version')
                       .marginSymmetric(vertical: 4.0)),
@@ -2688,27 +2689,42 @@ class _AboutState extends State<_About> {
                     translate('Website'),
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
+              // Nexo Remote: créditos propios. Se quita el copyright de Purslane y
+              // el eslogan de RustDesk. La línea "Basado en RustDesk · AGPL-3.0" se
+              // mantiene discreta para cumplir la licencia.
               Container(
-                decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF151D2B),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE58A3A), width: 2),
+                ),
                 padding:
-                    const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
+                    const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
                 child: SelectionArea(
                     child: Row(
                   children: [
+                    Image.asset('assets/icon.png', height: 48)
+                        .marginOnly(right: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          Text(
-                            translate('Slogan_tip'),
+                          const Text(
+                            'Desarrollado por Nexo Media Group',
                             style: TextStyle(
                                 fontWeight: FontWeight.w800,
-                                color: Colors.white),
-                          )
+                                fontSize: 16,
+                                color: Color(0xFFF4F3EF)),
+                          ),
+                          const Text(
+                            'Soporte remoto interno · Nexo Remote',
+                            style: TextStyle(color: Color(0xFF9AA7B4)),
+                          ).marginOnly(top: 4),
+                          const Text(
+                            'Basado en RustDesk · Licencia AGPL-3.0',
+                            style: TextStyle(
+                                fontSize: 12, color: Color(0xFF9AA7B4)),
+                          ).marginOnly(top: 2),
                         ],
                       ),
                     ),

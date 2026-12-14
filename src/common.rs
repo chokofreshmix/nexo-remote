@@ -2564,6 +2564,14 @@ pub fn apply_nexo_defaults() {
         .unwrap()
         .entry("disable-account".to_owned())
         .or_insert_with(|| "Y".to_owned());
+    // hide-stop-service: don't let anyone stop the service from the tray/UI, so a
+    // third party can't simply deactivate the unattended agent on a booth. The
+    // service is also set to auto-restart by the installer.
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .entry(base::config::keys::OPTION_HIDE_STOP_SERVICE.to_owned())
+        .or_insert_with(|| "Y".to_owned());
 }
 
 fn read_custom_client_advanced_settings(

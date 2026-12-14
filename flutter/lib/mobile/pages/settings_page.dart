@@ -1207,21 +1207,17 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
 void showAbout(OverlayDialogManager dialogManager) {
   dialogManager.show((setState, close, context) {
     return CustomAlertDialog(
-      title: Text(translate('About RustDesk')),
+      title: Text('Acerca de Nexo Remote'),
       content: Wrap(direction: Axis.vertical, spacing: 12, children: [
-        Text('Version: $version'),
-        InkWell(
-            onTap: () async {
-              const url = 'https://rustdesk.com/';
-              await launchUrl(Uri.parse(url));
-            },
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('rustdesk.com',
-                  style: TextStyle(
-                    decoration: TextDecoration.underline,
-                  )),
-            )),
+        Image.asset('assets/logo.png', height: 40),
+        Text('Versión: $version'),
+        Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('Desarrollado por Nexo Media Group',
+              style: TextStyle(fontWeight: FontWeight.w800)),
+        ),
+        Text('Basado en RustDesk · Licencia AGPL-3.0',
+            style: TextStyle(fontSize: 12, color: Color(0xFF9AA7B4))),
       ]),
       actions: [],
     );

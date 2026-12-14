@@ -53,7 +53,10 @@ fn make_tray() -> hbb_common::ResultType<()> {
     let icon;
     #[cfg(target_os = "macos")]
     {
-        icon = include_bytes!("../res/mac-tray-dark-x2.png"); // use as template, so color is not important
+        // Nexo isotype as a monochrome template (black on transparent): macOS
+        // recolors it white/black to match the menu bar, like native apps. We do
+        // NOT use the colored in-app asset here (it would show in full color).
+        icon = include_bytes!("../res/nexo-mac-tray-x2.png");
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -61,6 +64,11 @@ fn make_tray() -> hbb_common::ResultType<()> {
     }
 
     let (icon_rgba, icon_width, icon_height) = {
+        #[cfg(target_os = "macos")]
+        let image = image::load_from_memory(icon)
+            .context("Failed to open icon path")?
+            .into_rgba8();
+        #[cfg(not(target_os = "macos"))]
         let image = load_icon_from_asset()
             .unwrap_or(image::load_from_memory(icon).context("Failed to open icon path")?)
             .into_rgba8();
@@ -308,6 +316,7 @@ async fn start_query_session_count(sender: std::sync::mpsc::Sender<Data>) {
     }
 }
 
+#[cfg_attr(target_os = "macos", allow(dead_code))]
 fn load_icon_from_asset() -> Option<image::DynamicImage> {
     let Some(path) = std::env::current_exe().map_or(None, |x| x.parent().map(|x| x.to_path_buf()))
     else {
