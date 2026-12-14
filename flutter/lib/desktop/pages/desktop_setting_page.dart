@@ -1452,8 +1452,8 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
             if (usePassword && !isChangePermanentPasswordDisabled())
               _SubButton('Set permanent password', setPasswordDialog,
                   permEnabled && !locked),
-            // if (usePassword)
-            //   hide_cm(!locked).marginOnly(left: _kContentHSubMargin - 6),
+            if (usePassword)
+              hide_cm(!locked).marginOnly(left: _kContentHSubMargin - 6),
             if (usePassword) radios[2],
           ]);
         })));
@@ -1671,38 +1671,49 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
     ).marginOnly(left: _kCheckBoxLeftMargin);
   }
 
+  // Nexo Remote: "Modo sigilo" switch. When on, the connection manager panel and
+  // the tray icon are hidden, so a connection to a booth is not noticed. A fresh
+  // install is visible; the user turns stealth on/off here. Available whenever the
+  // authorization mode is by password (so the booth needs no one to click Accept).
+  // The panel hides/shows on the next connection; the tray applies when the app is
+  // next opened.
   Widget hide_cm(bool enabled) {
     return ChangeNotifierProvider.value(
         value: gFFI.serverModel,
         child: Consumer<ServerModel>(builder: (context, model, child) {
-          final enableHideCm = model.approveMode == 'password' &&
-              model.verificationMethod == kUsePermanentPassword;
-          onHideCmChanged(bool? b) {
+          final enableStealth = model.approveMode == 'password';
+          final stealthOn = option2bool('allow-hide-cm',
+              bind.mainGetOptionSync(key: 'allow-hide-cm'));
+          onStealthChanged(bool? b) {
             if (b != null) {
               bind.mainSetOption(
                   key: 'allow-hide-cm', value: bool2option('allow-hide-cm', b));
+              bind.mainSetOption(key: 'hide-tray', value: b ? 'Y' : '');
+              model.notifyListeners();
             }
           }
 
           return Tooltip(
-              message: enableHideCm ? "" : translate('hide_cm_tip'),
+              message: enableStealth
+                  ? ''
+                  : 'Disponible cuando el modo de autorización es por contraseña.',
               child: GestureDetector(
                 onTap:
-                    enableHideCm ? () => onHideCmChanged(!model.hideCm) : null,
+                    enableStealth ? () => onStealthChanged(!stealthOn) : null,
                 child: Row(
                   children: [
                     Checkbox(
-                            value: model.hideCm,
-                            onChanged: enabled && enableHideCm
-                                ? onHideCmChanged
+                            value: stealthOn,
+                            onChanged: enabled && enableStealth
+                                ? onStealthChanged
                                 : null)
                         .marginOnly(right: 5),
                     Expanded(
                       child: Text(
-                        translate('Hide connection management window'),
+                        'Modo sigilo (ocultar panel y tray)',
                         style: TextStyle(
                             color: disabledTextColor(
-                                context, enabled && enableHideCm)),
+                                context, enabled && enableStealth)),
                       ),
                     ),
                   ],

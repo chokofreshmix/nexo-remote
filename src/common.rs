@@ -2537,27 +2537,21 @@ pub fn load_custom_client() {
     }
 }
 
-// Nexo Remote: stealth-friendly defaults so unattended booths show nothing
-// when a technician connects. These go into the fallback maps, so the user can
-// still override any of them from Settings; a stored value always wins.
-pub fn apply_nexo_stealth_defaults() {
-    {
-        let mut d = config::DEFAULT_SETTINGS.write().unwrap();
-        // approve-mode=password: incoming connections are auto-accepted by password
-        // (no one needs to click on the booth). We intentionally do NOT force
-        // verification-method, so the temporary password keeps working even when no
-        // permanent password has been set yet; otherwise every connection is rejected
-        // and, with the CM hidden, nothing is shown.
-        d.entry("approve-mode".to_owned())
-            .or_insert_with(|| "password".to_owned());
-        d.entry("allow-hide-cm".to_owned())
-            .or_insert_with(|| "Y".to_owned());
-    }
-    config::BUILTIN_SETTINGS
-        .write()
-        .unwrap()
-        .entry(base::config::keys::OPTION_HIDE_TRAY.to_owned())
-        .or_insert_with(|| "Y".to_owned());
+// Nexo Remote: defaults for unattended booths. These go into the fallback maps,
+// so the user can still override any of them from Settings; a stored value always
+// wins. Stealth is deliberately NOT part of the defaults (see below).
+pub fn apply_nexo_defaults() {
+    let mut d = config::DEFAULT_SETTINGS.write().unwrap();
+    // approve-mode=password: incoming connections are auto-accepted by password
+    // (no one needs to click on the booth). We intentionally do NOT force
+    // verification-method, so the temporary password keeps working even when no
+    // permanent password has been set yet; otherwise every connection is rejected.
+    //
+    // Stealth (hiding the connection manager and the tray icon) is NOT forced here:
+    // a fresh install is fully visible, and the user turns stealth on/off from the
+    // "Modo sigilo" switch in Settings, which sets `allow-hide-cm` and `hide-tray`.
+    d.entry("approve-mode".to_owned())
+        .or_insert_with(|| "password".to_owned());
 }
 
 fn read_custom_client_advanced_settings(

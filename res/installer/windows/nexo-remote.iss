@@ -1,5 +1,7 @@
 ; Instalador de Nexo Remote (Windows x64) - Inno Setup
-; Empaqueta la carpeta portable compilada en un unico Setup.exe con marca Nexo.
+; Empaqueta la carpeta portable compilada en un unico Setup.exe con marca Nexo
+; e instala el servicio de Windows para que el equipo quede en linea y
+; disponible de forma desatendida (tambien tras reiniciar).
 
 #define MyAppName "Nexo Remote"
 #ifndef MyAppVersion
@@ -17,7 +19,11 @@ AppId={{35542301-6316-4CF1-A9DE-5B14C298F495}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\Nexo Remote
+; La carpeta interna se llama "NexoRemote" (sin espacio) para que coincida con la
+; ruta que espera el propio programa al registrar el servicio de Windows. Todo lo
+; que ve el usuario (accesos directos, menu, Agregar o quitar programas) dice
+; "Nexo Remote".
+DefaultDirName={autopf}\NexoRemote
 DefaultGroupName=Nexo Remote
 DisableProgramGroupPage=yes
 DisableDirPage=auto
@@ -33,6 +39,7 @@ WizardSmallImageFile=small.bmp
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 PrivilegesRequired=admin
+CloseApplications=yes
 
 [Languages]
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
@@ -52,4 +59,13 @@ Name: "{group}\Desinstalar Nexo Remote"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Nexo Remote"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
+; Instala y arranca el servicio de Windows: el equipo queda en linea solo y con
+; acceso desatendido, sin tener que activarlo a mano en Ajustes. Se ejecuta
+; elevado (el instalador ya corre como administrador) y se espera a que termine.
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--install-service"; StatusMsg: "Instalando el servicio de Nexo Remote..."; Flags: runhidden waituntilterminated
+; Abrir Nexo Remote al terminar (opcional, solo en instalacion interactiva)
 Filename: "{app}\{#MyAppExeName}"; Description: "Ejecutar Nexo Remote ahora"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+; Detiene y elimina el servicio antes de borrar los archivos.
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--uninstall-service"; Flags: runhidden waituntilterminated; RunOnceId: "NexoUninstallService"
