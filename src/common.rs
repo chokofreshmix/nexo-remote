@@ -2543,10 +2543,13 @@ pub fn load_custom_client() {
 pub fn apply_nexo_stealth_defaults() {
     {
         let mut d = config::DEFAULT_SETTINGS.write().unwrap();
+        // approve-mode=password: incoming connections are auto-accepted by password
+        // (no one needs to click on the booth). We intentionally do NOT force
+        // verification-method, so the temporary password keeps working even when no
+        // permanent password has been set yet; otherwise every connection is rejected
+        // and, with the CM hidden, nothing is shown.
         d.entry("approve-mode".to_owned())
             .or_insert_with(|| "password".to_owned());
-        d.entry("verification-method".to_owned())
-            .or_insert_with(|| "use-permanent-password".to_owned());
         d.entry("allow-hide-cm".to_owned())
             .or_insert_with(|| "Y".to_owned());
     }

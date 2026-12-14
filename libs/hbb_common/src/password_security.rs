@@ -86,8 +86,12 @@ pub fn approve_mode() -> ApproveMode {
 }
 
 pub fn hide_cm() -> bool {
+    // Nexo Remote: hide the connection manager whenever incoming connections are
+    // auto-accepted by password and allow-hide-cm is on, regardless of whether the
+    // password is temporary or permanent. The upstream rule also required
+    // permanent-password-only, which silently rejected every connection when no
+    // permanent password was set (and, with the CM hidden, showed nothing).
     approve_mode() == ApproveMode::Password
-        && verification_method() == VerificationMethod::OnlyUsePermanentPassword
         && crate::config::option2bool("allow-hide-cm", &Config::get_option("allow-hide-cm"))
 }
 
