@@ -131,3 +131,20 @@ jobs:
           name: NexoRemote-windows-x64-portable
           path: ./NexoRemote-windows-x64-portable.zip
           if-no-files-found: error
+
+      - name: Build Windows installer (.exe) with Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          $src = (Resolve-Path ./NexoRemote).Path
+          $out = (Resolve-Path .).Path
+          & "$iscc" "/DSourceDir=$src" "/O$out" res/installer/windows/nexo-remote.iss
+          if (!(Test-Path ./NexoRemote-Setup-x64.exe)) { throw 'No se genero el instalador' }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: NexoRemote-windows-x64-installer
+          path: ./NexoRemote-Setup-x64.exe
+          if-no-files-found: error
